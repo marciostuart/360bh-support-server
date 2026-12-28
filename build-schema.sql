@@ -1,0 +1,12 @@
+-- Compile-time schema for SQLx. Runtime databases are created by hbbs.
+CREATE TABLE IF NOT EXISTS peer (
+    guid BLOB PRIMARY KEY NOT NULL,
+    id VARCHAR(100) NOT NULL,
+    uuid BLOB NOT NULL,
+    pk BLOB NOT NULL,
+    created_at DATETIME NOT NULL DEFAULT (current_timestamp),
+    user BLOB,
+    status TINYINT,
+    note VARCHAR(300),
+    info TEXT NOT NULL
+) WITHOUT ROWID;
