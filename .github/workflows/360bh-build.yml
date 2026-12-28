@@ -22,6 +22,20 @@ jobs:
         run: |
           docker run --rm ghcr.io/marciostuart/360bh-support-server:${{ github.sha }} hbbs --help
           docker run --rm ghcr.io/marciostuart/360bh-support-server:${{ github.sha }} hbbr --help
+      - name: Verify isolated server startup
+        run: |
+          docker volume create support-test
+          trap 'docker rm -f support-hbbs support-hbbr 2>/dev/null || true; docker volume rm support-test' EXIT
+          docker run -d --name support-hbbs -v support-test:/root ghcr.io/marciostuart/360bh-support-server:${{ github.sha }} hbbs -r localhost:21117 -k _
+          for attempt in $(seq 1 30); do
+            if docker exec support-hbbs test -s /root/id_ed25519.pub; then break; fi
+            sleep 1
+          done
+          docker exec support-hbbs test -s /root/id_ed25519.pub
+          docker run -d --name support-hbbr -v support-test:/root ghcr.io/marciostuart/360bh-support-server:${{ github.sha }} hbbr -k _
+          sleep 3
+          test "$(docker inspect -f '{{.State.Running}}' support-hbbs)" = true
+          test "$(docker inspect -f '{{.State.Running}}' support-hbbr)" = true
       - name: Publish image
         if: inputs.publish
         env:
