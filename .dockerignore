@@ -1,0 +1,7 @@
+.git
+target
+*.sqlite*
+*.db
+*.key
+id_ed25519*
+.env

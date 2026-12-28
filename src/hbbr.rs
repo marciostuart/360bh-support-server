@@ -21,7 +21,7 @@ fn main() -> ResultType<()> {
     let matches = App::new("hbbr")
         .version(version::VERSION)
         .author("Purslane Ltd. <info@rustdesk.com>")
-        .about("RustDesk Relay Server")
+        .about("Suporte 360BH - servidor de retransmissão (base RustDesk OSS)")
         .args_from_usage(&args)
         .get_matches();
     if let Ok(v) = ini::Ini::load_from_file(".env") {
@@ -29,6 +29,7 @@ fn main() -> ResultType<()> {
             section.iter().for_each(|(k, v)| common::set_arg(k, v));
         }
     }
+    hbb_common::log::info!("Suporte 360BH: iniciando servidor de retransmissão");
     let mut port = RELAY_PORT;
     if let Some(v) = common::get_arg_opt("PORT") {
         let v: i32 = v.parse().unwrap_or_default();

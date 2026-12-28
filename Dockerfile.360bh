@@ -1,0 +1,17 @@
+FROM rust:1-bookworm AS build
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    clang cmake pkg-config libssl-dev protobuf-compiler libsodium-dev \
+    && rm -rf /var/lib/apt/lists/*
+WORKDIR /src
+COPY . .
+RUN cargo build --release --locked --bin hbbs --bin hbbr
+
+FROM debian:bookworm-slim
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ca-certificates libssl3 libsodium23 libsqlite3-0 \
+    && rm -rf /var/lib/apt/lists/*
+COPY --from=build /src/target/release/hbbs /usr/local/bin/hbbs
+COPY --from=build /src/target/release/hbbr /usr/local/bin/hbbr
+WORKDIR /root
+EXPOSE 21115/tcp 21116/tcp 21116/udp 21117/tcp
+CMD ["hbbs", "-k", "_"]

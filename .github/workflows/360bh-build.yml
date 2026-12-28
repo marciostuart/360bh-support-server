@@ -1,0 +1,31 @@
+name: Suporte 360BH server
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish image to GHCR
+        type: boolean
+        default: false
+permissions:
+  contents: read
+  packages: write
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Build image
+        run: docker build -f Dockerfile.360bh -t ghcr.io/marciostuart/360bh-support-server:${{ github.sha }} .
+      - name: Verify binaries
+        run: |
+          docker run --rm ghcr.io/marciostuart/360bh-support-server:${{ github.sha }} hbbs --help
+          docker run --rm ghcr.io/marciostuart/360bh-support-server:${{ github.sha }} hbbr --help
+      - name: Publish image
+        if: inputs.publish
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$GH_TOKEN" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker push ghcr.io/marciostuart/360bh-support-server:${{ github.sha }}
